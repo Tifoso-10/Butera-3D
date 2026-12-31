@@ -4,6 +4,7 @@ import { createActors } from './actors';
 import { createFestival } from './festival';
 import { createMarket } from './market';
 import { checkMissions, createMissions, getActiveMission } from './missions';
+import { createTouchControls } from './touch';
 import { createWorld, getLocationName, getSpawn, isBlocked } from './world';
 
 interface Character {
@@ -35,6 +36,7 @@ const locationElement = requiredElement<HTMLDivElement>('#location');
 const playerElement = requiredElement<HTMLDivElement>('#player-name');
 const dialogueElement = requiredElement<HTMLDivElement>('#dialogue');
 const missionElement = requiredElement<HTMLDivElement>('#mission');
+const controlsElement = requiredElement<HTMLDivElement>('#controls');
 
 const characters: Character[] = [
   { id: 'ninu', name: 'Ninu', color: '#f59e0b' },
@@ -73,6 +75,22 @@ let pitch = 0;
 let locationTimer = 0;
 let messageOverride = '';
 let messageOverrideTime = 0;
+
+const touchControls = createTouchControls(
+  (dx, dy) => {
+    yaw -= dx * 0.005;
+    pitch = THREE.MathUtils.clamp(pitch - dy * 0.005, -Math.PI / 2 + 0.05, Math.PI / 2 - 0.05);
+  },
+  () => {
+    pauseScreen.classList.remove('hidden');
+    hud.classList.add('hidden');
+    crosshair.classList.add('hidden');
+  },
+);
+
+if (touchControls.enabled) {
+  controlsElement.textContent = 'Joystick: bewegen · Bildschirm ziehen: umsehen';
+}
 
 function selectCharacter(character: Character, selectedButton: HTMLButtonElement) {
   selectedCharacter = character;
@@ -120,16 +138,30 @@ playButton.addEventListener('click', () => {
 confirmButton.addEventListener('click', () => {
   started = true;
   characterScreen.classList.add('hidden');
-  renderer.domElement.requestPointerLock();
+  if (touchControls.enabled) {
+    touchControls.start();
+    hud.classList.remove('hidden');
+    crosshair.classList.remove('hidden');
+  } else {
+    renderer.domElement.requestPointerLock();
+  }
 });
 
 resumeButton.addEventListener('click', () => {
-  renderer.domElement.requestPointerLock();
+  if (touchControls.enabled) {
+    touchControls.start();
+    pauseScreen.classList.add('hidden');
+    hud.classList.remove('hidden');
+    crosshair.classList.remove('hidden');
+  } else {
+    renderer.domElement.requestPointerLock();
+  }
 });
 
 changeCharacterButton.addEventListener('click', () => {
   started = false;
-  if (document.pointerLockElement) {
+  touchControls.pause();
+  if (!touchControls.enabled && document.pointerLockElement) {
     document.exitPointerLock();
   }
   pauseScreen.classList.add('hidden');
@@ -139,7 +171,7 @@ changeCharacterButton.addEventListener('click', () => {
 });
 
 document.addEventListener('pointerlockchange', () => {
-  if (!started) {
+  if (!started || touchControls.enabled) {
     return;
   }
   const locked = document.pointerLockElement === renderer.domElement;
@@ -174,7 +206,11 @@ function animate() {
   actors.update(delta);
   messageOverrideTime = Math.max(0, messageOverrideTime - delta);
 
-  if (document.pointerLockElement === renderer.domElement) {
+  const playing = touchControls.enabled
+    ? touchControls.playing
+    : document.pointerLockElement === renderer.domElement;
+
+  if (playing) {
     const forward = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
     const right = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
     const movement = new THREE.Vector3();
@@ -183,6 +219,11 @@ function animate() {
     if (keys.has('KeyS')) movement.sub(forward);
     if (keys.has('KeyD')) movement.add(right);
     if (keys.has('KeyA')) movement.sub(right);
+
+    if (touchControls.enabled) {
+      movement.add(right.clone().multiplyScalar(touchControls.movement.x));
+      movement.add(forward.clone().multiplyScalar(-touchControls.movement.y));
+    }
 
     if (movement.lengthSq() > 0) {
       const speed = keys.has('ShiftLeft') || keys.has('ShiftRight') ? 10 : 6;

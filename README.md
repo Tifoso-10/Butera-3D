@@ -36,7 +36,7 @@ Die Datei `butera-3d.html` enthält das gesamte Spiel und kann direkt im Browser
 - Erste Missionen mit Zielen und Markierungen
 - Festaktivität in der Piazza San Rocco
 
-Steuerung: WASD zum Bewegen, Maus zum Umsehen, Shift zum Laufen und Esc zum Pausieren.
+Steuerung: WASD zum Bewegen, Maus zum Umsehen, Shift zum Laufen und Esc zum Pausieren. Auf Android: Joystick zum Bewegen, Bildschirm zum Umsehen und Pausentaste oben rechts.
 
 ## Kartendaten
 
