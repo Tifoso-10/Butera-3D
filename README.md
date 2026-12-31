@@ -24,7 +24,11 @@ npm run preview
 
 ## Aktuelle Version
 
-Erste begehbare 3D-Karte mit Straßen, Gebäudegrundrissen, Piazze und benannten Orten aus OpenStreetMap.
+- Hauptmenü und Auswahl zwischen Ninu, Maria und Giuseppe
+- Sizilianische Menütexte und erste Dialoge
+- Begehbare 3D-Karte mit Straßen, Gebäudegrundrissen, Piazze und benannten Orten aus OpenStreetMap
+- Drei fahrende Autos und sechs Fußgänger
+- Wochenmarkt mit drei Obst- und Gemüseständen in der Piazza Europa
 
 Steuerung: WASD zum Bewegen, Maus zum Umsehen, Shift zum Laufen und Esc zum Pausieren.
 
@@ -34,7 +38,6 @@ Steuerung: WASD zum Bewegen, Maus zum Umsehen, Shift zum Laufen und Esc zum Paus
 
 ## Geplante Etappen
 
-1. Hauptmenü und Figuren-Auswahl
-2. Sizilianische Sprache, fahrende Autos und laufende Menschen
-3. Wochenmarkt mit drei Obst- und Gemüseständen
-4. Missionen, Feste und weitere Spielinhalte
+1. Missionen
+2. Feste und weitere Spielinhalte
+3. Erweiterte Figuren, Fahrzeuge und Interaktionen

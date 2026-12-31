@@ -1,6 +1,14 @@
 import * as THREE from 'three';
 import './style.css';
+import { createActors } from './actors';
+import { createMarket } from './market';
 import { createWorld, getLocationName, getSpawn, isBlocked } from './world';
+
+interface Character {
+  id: string;
+  name: string;
+  color: string;
+}
 
 function requiredElement<T extends Element>(selector: string): T {
   const element = document.querySelector<T>(selector);
@@ -11,9 +19,28 @@ function requiredElement<T extends Element>(selector: string): T {
 }
 
 const app = requiredElement<HTMLDivElement>('#app');
-const startScreen = requiredElement<HTMLDivElement>('#start-screen');
-const startButton = requiredElement<HTMLButtonElement>('#start-button');
+const menuScreen = requiredElement<HTMLDivElement>('#menu-screen');
+const characterScreen = requiredElement<HTMLDivElement>('#character-screen');
+const pauseScreen = requiredElement<HTMLDivElement>('#pause-screen');
+const playButton = requiredElement<HTMLButtonElement>('#play-button');
+const confirmButton = requiredElement<HTMLButtonElement>('#confirm-character');
+const resumeButton = requiredElement<HTMLButtonElement>('#resume-button');
+const changeCharacterButton = requiredElement<HTMLButtonElement>('#change-character');
+const characterList = requiredElement<HTMLDivElement>('#character-list');
+const hud = requiredElement<HTMLDivElement>('#hud');
+const crosshair = requiredElement<HTMLDivElement>('#crosshair');
 const locationElement = requiredElement<HTMLDivElement>('#location');
+const playerElement = requiredElement<HTMLDivElement>('#player-name');
+const dialogueElement = requiredElement<HTMLDivElement>('#dialogue');
+
+const characters: Character[] = [
+  { id: 'ninu', name: 'Ninu', color: '#f59e0b' },
+  { id: 'maria', name: 'Maria', color: '#ec4899' },
+  { id: 'giuseppe', name: 'Giuseppe', color: '#3b82f6' },
+];
+
+let selectedCharacter = characters[0];
+let started = false;
 
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1200);
@@ -30,19 +57,68 @@ renderer.outputColorSpace = THREE.SRGBColorSpace;
 app.appendChild(renderer.domElement);
 
 const colliders = createWorld(scene);
+const actors = createActors(scene);
+const market = createMarket(scene);
 camera.position.copy(getSpawn());
 
 const keys = new Set<string>();
 const clock = new THREE.Clock();
 let yaw = 0;
 let pitch = 0;
-let started = false;
 let locationTimer = 0;
 
-startButton.addEventListener('click', () => {
+function selectCharacter(character: Character, selectedButton: HTMLButtonElement) {
+  selectedCharacter = character;
+  playerElement.textContent = character.name;
+  playerElement.style.color = character.color;
+  for (const card of characterList.querySelectorAll<HTMLButtonElement>('.character-card')) {
+    card.classList.toggle('selected', card === selectedButton);
+  }
+}
+
+characters.forEach((character, index) => {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = `character-card${index === 0 ? ' selected' : ''}`;
+  button.dataset.character = character.id;
+  button.innerHTML = `
+    <span class="character-avatar" style="background: ${character.color}"></span>
+    <span class="character-info">
+      <strong>${character.name}</strong>
+      <small>Butera</small>
+    </span>
+  `;
+  button.addEventListener('click', () => selectCharacter(character, button));
+  characterList.appendChild(button);
+});
+
+playerElement.textContent = selectedCharacter.name;
+playerElement.style.color = selectedCharacter.color;
+
+playButton.addEventListener('click', () => {
+  menuScreen.classList.add('hidden');
+  characterScreen.classList.remove('hidden');
+});
+
+confirmButton.addEventListener('click', () => {
   started = true;
-  startScreen.classList.add('hidden');
+  characterScreen.classList.add('hidden');
   renderer.domElement.requestPointerLock();
+});
+
+resumeButton.addEventListener('click', () => {
+  renderer.domElement.requestPointerLock();
+});
+
+changeCharacterButton.addEventListener('click', () => {
+  started = false;
+  if (document.pointerLockElement) {
+    document.exitPointerLock();
+  }
+  pauseScreen.classList.add('hidden');
+  characterScreen.classList.remove('hidden');
+  hud.classList.add('hidden');
+  crosshair.classList.add('hidden');
 });
 
 document.addEventListener('pointerlockchange', () => {
@@ -50,9 +126,11 @@ document.addEventListener('pointerlockchange', () => {
     return;
   }
   const locked = document.pointerLockElement === renderer.domElement;
-  startScreen.classList.toggle('hidden', locked);
+  hud.classList.toggle('hidden', !locked);
+  crosshair.classList.toggle('hidden', !locked);
+  pauseScreen.classList.toggle('hidden', locked);
   if (!locked) {
-    startButton.textContent = 'Fortsetzen';
+    keys.clear();
   }
 });
 
@@ -76,6 +154,7 @@ window.addEventListener('keyup', (event) => {
 function animate() {
   requestAnimationFrame(animate);
   const delta = Math.min(clock.getDelta(), 0.05);
+  actors.update(delta);
 
   if (document.pointerLockElement === renderer.domElement) {
     const forward = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
@@ -105,7 +184,19 @@ function animate() {
   camera.rotation.y = yaw;
   locationTimer += delta;
   if (locationTimer > 0.5) {
-    locationElement.textContent = getLocationName(camera.position.x, camera.position.z);
+    const location = getLocationName(camera.position.x, camera.position.z);
+    locationElement.textContent = location;
+    const nearMarket = Math.hypot(
+      camera.position.x - market.center.x,
+      camera.position.z - market.center.z,
+    ) < 22;
+    const dialogue = nearMarket
+      ? 'Mercato: frutta e verdura fresca!'
+      : location.includes('Piazza') || location.includes('Largo')
+        ? 'Ciao! Benvenuti a Butera.'
+        : '';
+    dialogueElement.textContent = dialogue;
+    dialogueElement.classList.toggle('hidden', !dialogue);
     locationTimer = 0;
   }
 

@@ -93,7 +93,7 @@ function createRoadGeometry(points: number[][], width: number): THREE.BufferGeom
   return geometry;
 }
 
-function createLabel(text: string): THREE.Sprite {
+export function createLabel(text: string): THREE.Sprite {
   const canvas = document.createElement('canvas');
   canvas.width = 512;
   canvas.height = 128;

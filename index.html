@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de">
+<html lang="scn">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -8,18 +8,35 @@
   </head>
   <body>
     <div id="app"></div>
-    <div id="hud">
+    <div id="hud" class="hidden">
+      <div id="player-name">Ninu</div>
       <div id="location">Butera</div>
-      <div id="controls">WASD bewegen · Maus umsehen · Shift laufen · Esc pausieren</div>
+      <div id="controls">Muoviti cu WASD · Guarda cu lu mouse · Corre cu Shift · Pausa cu Esc</div>
     </div>
-    <div id="crosshair"></div>
-    <div id="start-screen">
-      <div class="start-panel">
+    <div id="crosshair" class="hidden"></div>
+    <div id="dialogue" class="hidden"></div>
+    <div id="menu-screen" class="overlay">
+      <div class="menu-panel">
         <p class="eyebrow">3D-Spielprojekt</p>
         <h1>Butera</h1>
-        <p>Erste begehbare Karte mit echten Straßen, Gebäudegrundrissen und Plätzen.</p>
-        <button id="start-button" type="button">Karte betreten</button>
+        <p>Esplora la città, conosci la genti e vivi Butera.</p>
+        <button id="play-button" type="button">Joca</button>
         <p class="hint">Kartendaten © OpenStreetMap contributors</p>
+      </div>
+    </div>
+    <div id="character-screen" class="overlay hidden">
+      <div class="menu-panel character-panel">
+        <p class="eyebrow">Butera 3D</p>
+        <h2>Sceglie la to figura</h2>
+        <div id="character-list"></div>
+        <button id="confirm-character" type="button">Cuntinua</button>
+      </div>
+    </div>
+    <div id="pause-screen" class="overlay hidden">
+      <div class="menu-panel">
+        <h2>Pausa</h2>
+        <button id="resume-button" type="button">Cuntinua</button>
+        <button id="change-character" class="secondary" type="button">Cambia figura</button>
       </div>
     </div>
     <script type="module" src="/src/main.ts"></script>

@@ -19,6 +19,10 @@ canvas {
   display: block;
 }
 
+.hidden {
+  display: none !important;
+}
+
 #hud {
   position: fixed;
   top: 16px;
@@ -29,7 +33,15 @@ canvas {
   text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8);
 }
 
+#player-name {
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
 #location {
+  margin-top: 4px;
   font-size: 24px;
   font-weight: 700;
 }
@@ -55,7 +67,22 @@ canvas {
   pointer-events: none;
 }
 
-#start-screen {
+#dialogue {
+  position: fixed;
+  bottom: 32px;
+  left: 50%;
+  z-index: 2;
+  max-width: min(680px, 90vw);
+  padding: 12px 20px;
+  border-radius: 10px;
+  background: rgba(17, 24, 39, 0.85);
+  color: #ffffff;
+  text-align: center;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.overlay {
   position: fixed;
   inset: 0;
   z-index: 3;
@@ -65,16 +92,12 @@ canvas {
   background: linear-gradient(135deg, rgba(17, 24, 39, 0.92), rgba(70, 45, 32, 0.82));
 }
 
-#start-screen.hidden {
-  display: none;
-}
-
-.start-panel {
+.menu-panel {
   width: min(520px, 100%);
   padding: 40px;
   border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: 18px;
-  background: rgba(17, 24, 39, 0.9);
+  background: rgba(17, 24, 39, 0.92);
   box-shadow: 0 24px 80px rgba(0, 0, 0, 0.45);
   color: #ffffff;
   text-align: center;
@@ -90,17 +113,22 @@ canvas {
   text-transform: uppercase;
 }
 
-.start-panel h1 {
+.menu-panel h1 {
   margin: 8px 0 12px;
   font-size: 64px;
   line-height: 1;
 }
 
-.start-panel p {
+.menu-panel h2 {
+  margin: 8px 0 20px;
+  font-size: 36px;
+}
+
+.menu-panel p {
   line-height: 1.6;
 }
 
-.start-panel button {
+.menu-panel button {
   margin-top: 16px;
   padding: 12px 28px;
   border: 0;
@@ -112,12 +140,64 @@ canvas {
   cursor: pointer;
 }
 
-.start-panel button:hover {
+.menu-panel button:hover {
   background: #b45309;
 }
 
-.start-panel .hint {
+.menu-panel button.secondary {
+  margin-left: 8px;
+  background: #475569;
+}
+
+.menu-panel .hint {
   margin-bottom: 0;
   color: #cbd5e1;
   font-size: 12px;
+}
+
+.character-panel {
+  width: min(620px, 100%);
+}
+
+#character-list {
+  display: grid;
+  gap: 12px;
+  margin: 24px 0;
+}
+
+.character-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  padding: 14px;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  background: #1e293b;
+  color: #ffffff;
+  text-align: left;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+
+.character-card.selected {
+  border-color: #f3c78b;
+  background: #334155;
+}
+
+.character-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  flex: none;
+}
+
+.character-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.character-info small {
+  color: #cbd5e1;
 }
