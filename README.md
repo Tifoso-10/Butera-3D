@@ -22,6 +22,10 @@ npm run build
 npm run preview
 ```
 
+## Fertige Version ohne Installation
+
+Die Datei `butera-3d.html` enthält das gesamte Spiel und kann direkt im Browser geöffnet werden. Auf dem Chromebook: Datei von GitHub herunterladen und über „Dateien“ > „Downloads“ öffnen.
+
 ## Aktuelle Version
 
 - Hauptmenü und Auswahl zwischen Ninu, Maria und Giuseppe
