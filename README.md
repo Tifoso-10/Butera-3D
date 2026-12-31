@@ -29,6 +29,8 @@ npm run preview
 - Begehbare 3D-Karte mit Straßen, Gebäudegrundrissen, Piazze und benannten Orten aus OpenStreetMap
 - Drei fahrende Autos und sechs Fußgänger
 - Wochenmarkt mit drei Obst- und Gemüseständen in der Piazza Europa
+- Erste Missionen mit Zielen und Markierungen
+- Festaktivität in der Piazza San Rocco
 
 Steuerung: WASD zum Bewegen, Maus zum Umsehen, Shift zum Laufen und Esc zum Pausieren.
 
@@ -38,6 +40,6 @@ Steuerung: WASD zum Bewegen, Maus zum Umsehen, Shift zum Laufen und Esc zum Paus
 
 ## Geplante Etappen
 
-1. Missionen
-2. Feste und weitere Spielinhalte
+1. Erweiterte Missionen und Feste
+2. Weitere Spielinhalte
 3. Erweiterte Figuren, Fahrzeuge und Interaktionen

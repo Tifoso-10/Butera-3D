@@ -1,7 +1,9 @@
 import * as THREE from 'three';
 import './style.css';
 import { createActors } from './actors';
+import { createFestival } from './festival';
 import { createMarket } from './market';
+import { checkMissions, createMissions, getActiveMission } from './missions';
 import { createWorld, getLocationName, getSpawn, isBlocked } from './world';
 
 interface Character {
@@ -32,6 +34,7 @@ const crosshair = requiredElement<HTMLDivElement>('#crosshair');
 const locationElement = requiredElement<HTMLDivElement>('#location');
 const playerElement = requiredElement<HTMLDivElement>('#player-name');
 const dialogueElement = requiredElement<HTMLDivElement>('#dialogue');
+const missionElement = requiredElement<HTMLDivElement>('#mission');
 
 const characters: Character[] = [
   { id: 'ninu', name: 'Ninu', color: '#f59e0b' },
@@ -59,6 +62,8 @@ app.appendChild(renderer.domElement);
 const colliders = createWorld(scene);
 const actors = createActors(scene);
 const market = createMarket(scene);
+const festival = createFestival(scene);
+const missions = createMissions(scene);
 camera.position.copy(getSpawn());
 
 const keys = new Set<string>();
@@ -66,6 +71,8 @@ const clock = new THREE.Clock();
 let yaw = 0;
 let pitch = 0;
 let locationTimer = 0;
+let messageOverride = '';
+let messageOverrideTime = 0;
 
 function selectCharacter(character: Character, selectedButton: HTMLButtonElement) {
   selectedCharacter = character;
@@ -94,6 +101,16 @@ characters.forEach((character, index) => {
 
 playerElement.textContent = selectedCharacter.name;
 playerElement.style.color = selectedCharacter.color;
+
+function updateMissionElement() {
+  const activeMission = getActiveMission(missions);
+  missionElement.classList.toggle('hidden', !activeMission);
+  if (activeMission) {
+    missionElement.textContent = `Missione: ${activeMission.title} — ${activeMission.description}`;
+  }
+}
+
+updateMissionElement();
 
 playButton.addEventListener('click', () => {
   menuScreen.classList.add('hidden');
@@ -155,6 +172,7 @@ function animate() {
   requestAnimationFrame(animate);
   const delta = Math.min(clock.getDelta(), 0.05);
   actors.update(delta);
+  messageOverrideTime = Math.max(0, messageOverrideTime - delta);
 
   if (document.pointerLockElement === renderer.domElement) {
     const forward = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
@@ -186,15 +204,29 @@ function animate() {
   if (locationTimer > 0.5) {
     const location = getLocationName(camera.position.x, camera.position.z);
     locationElement.textContent = location;
+    const completedMission = checkMissions(missions, camera.position);
+    if (completedMission) {
+      messageOverride = `Missione completata: ${completedMission.title}!`;
+      messageOverrideTime = 4;
+      updateMissionElement();
+    }
     const nearMarket = Math.hypot(
       camera.position.x - market.center.x,
       camera.position.z - market.center.z,
     ) < 22;
-    const dialogue = nearMarket
-      ? 'Mercato: frutta e verdura fresca!'
-      : location.includes('Piazza') || location.includes('Largo')
-        ? 'Ciao! Benvenuti a Butera.'
-        : '';
+    const nearFestival = Math.hypot(
+      camera.position.x - festival.center.x,
+      camera.position.z - festival.center.z,
+    ) < 20;
+    const dialogue = messageOverrideTime > 0
+      ? messageOverride
+      : nearMarket
+        ? 'Mercato: frutta e verdura fresca!'
+        : nearFestival
+          ? 'Festa di San Rocco! Musica e allegria.'
+          : location.includes('Piazza') || location.includes('Largo')
+            ? 'Ciao! Benvenuti a Butera.'
+            : '';
     dialogueElement.textContent = dialogue;
     dialogueElement.classList.toggle('hidden', !dialogue);
     locationTimer = 0;

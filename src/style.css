@@ -46,7 +46,8 @@ canvas {
   font-weight: 700;
 }
 
-#controls {
+#controls,
+#mission {
   margin-top: 6px;
   padding: 6px 10px;
   border-radius: 6px;
