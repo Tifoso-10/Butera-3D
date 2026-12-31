@@ -47,6 +47,30 @@ const characters: Character[] = [
 let selectedCharacter = characters[0];
 let started = false;
 
+characters.forEach((character, index) => {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = `character-card${index === 0 ? ' selected' : ''}`;
+  button.dataset.character = character.id;
+  button.innerHTML = `
+    <span class="character-avatar" style="background: ${character.color}"></span>
+    <span class="character-info">
+      <strong>${character.name}</strong>
+      <small>Butera</small>
+    </span>
+  `;
+  button.addEventListener('click', () => selectCharacter(character, button));
+  characterList.appendChild(button);
+});
+
+playerElement.textContent = selectedCharacter.name;
+playerElement.style.color = selectedCharacter.color;
+
+playButton.addEventListener('click', () => {
+  menuScreen.classList.add('hidden');
+  characterScreen.classList.remove('hidden');
+});
+
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1200);
 camera.rotation.order = 'YXZ';
@@ -101,25 +125,6 @@ function selectCharacter(character: Character, selectedButton: HTMLButtonElement
   }
 }
 
-characters.forEach((character, index) => {
-  const button = document.createElement('button');
-  button.type = 'button';
-  button.className = `character-card${index === 0 ? ' selected' : ''}`;
-  button.dataset.character = character.id;
-  button.innerHTML = `
-    <span class="character-avatar" style="background: ${character.color}"></span>
-    <span class="character-info">
-      <strong>${character.name}</strong>
-      <small>Butera</small>
-    </span>
-  `;
-  button.addEventListener('click', () => selectCharacter(character, button));
-  characterList.appendChild(button);
-});
-
-playerElement.textContent = selectedCharacter.name;
-playerElement.style.color = selectedCharacter.color;
-
 function updateMissionElement() {
   const activeMission = getActiveMission(missions);
   missionElement.classList.toggle('hidden', !activeMission);
@@ -129,11 +134,6 @@ function updateMissionElement() {
 }
 
 updateMissionElement();
-
-playButton.addEventListener('click', () => {
-  menuScreen.classList.add('hidden');
-  characterScreen.classList.remove('hidden');
-});
 
 confirmButton.addEventListener('click', () => {
   started = true;
